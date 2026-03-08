@@ -103,3 +103,16 @@ func (s Status) String() string {
 		return "todo"
 	}
 }
+
+func ParseStatus(s string) (Status, error) {
+	switch strings.ToLower(s) {
+	case "todo", "t", "0":
+		return StatusToDo, nil
+	case "ongoing", "o", "progress", "1":
+		return StatusOngoing, nil
+	case "done", "d", "complete", "2":
+		return StatusDone, nil
+	default:
+		return StatusToDo, fmt.Errorf("invalid status: %s (use todo, ongoing, or done)", s)
+	}
+}
