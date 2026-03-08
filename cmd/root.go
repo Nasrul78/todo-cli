@@ -1,9 +1,10 @@
+// Package cmd implements the CLI commands.
 package cmd
 
 import (
-	"fmt"
 	"os"
 
+	"github.com/nasrul78/todo-cli/ui"
 	"github.com/spf13/cobra"
 )
 
@@ -19,11 +20,13 @@ Features:
 - Set tasks to different priorities (high, medium, low)
 - Set due dates for tasks
 - Persistent storage across sessions`,
+	SilenceErrors: true,
+	SilenceUsage:  true,
 }
 
 func Execute() {
 	if err := rootCmd.Execute(); err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %s\n", err)
+		ui.RenderError(err.Error())
 		os.Exit(1)
 	}
 }

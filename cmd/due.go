@@ -5,43 +5,36 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/nasrul78/todo-cli/internal/store"
+	"github.com/nasrul78/todo-cli/internal/utils"
 	"github.com/nasrul78/todo-cli/ui"
 	"github.com/spf13/cobra"
 )
 
 var dueCmd = &cobra.Command{
-	Use:     "due",
+	Use:     "due <id> <YYYY-MM-DD>",
 	Aliases: []string{"d"},
 	Short:   "Set a due date on a task",
+	Long:    `Assign or update a deadline for a task using the YYYY-MM-DD format.`,
 	Args:    cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		id, err := strconv.Atoi(args[0])
 		if err != nil {
-			ui.RenderError("Invalid ID")
-			return nil
+			return fmt.Errorf("invalid task ID: %s", args[0])
 		}
 
 		date, err := time.Parse("2006-01-02", args[1])
 		if err != nil {
-			ui.RenderError("Invalid date format, use YYYY-MM-DD")
-			return nil
+			return fmt.Errorf("invalid date format, use YYYY-MM-DD")
 		}
 
-		s, err := store.New()
+		s, todos, err := utils.LoadStore()
 		if err != nil {
 			return err
 		}
 
-		todos, err := s.Load()
-		if err != nil {
-			return err
-		}
-
-		i, t := s.FindByID(todos, id)
+		i, t := utils.FindByID(todos, id)
 		if t == nil {
-			ui.RenderError(fmt.Sprintf("Task #%d not found", id))
-			return nil
+			return fmt.Errorf("task #%d not found", id)
 		}
 
 		t.SetDueDate(&date)

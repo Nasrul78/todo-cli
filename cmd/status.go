@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/nasrul78/todo-cli/internal/store"
 	"github.com/nasrul78/todo-cli/internal/todo"
+	"github.com/nasrul78/todo-cli/internal/utils"
 	"github.com/nasrul78/todo-cli/ui"
 	"github.com/spf13/cobra"
 )
@@ -14,34 +14,27 @@ var statusCmd = &cobra.Command{
 	Use:     "status <id> <todo|ongoing|done>",
 	Aliases: []string{"st"},
 	Short:   "Update a task's status",
+	Long:    `Change the current status of a task to todo, ongoing, or done.`,
 	Args:    cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		id, err := strconv.Atoi(args[0])
 		if err != nil {
-			ui.RenderError("Invalid ID")
-			return nil
+			return fmt.Errorf("invalid task ID: %s", args[0])
 		}
 
 		status, err := todo.ParseStatus(args[1])
 		if err != nil {
-			ui.RenderError(err.Error())
-			return nil
+			return err
 		}
 
-		s, err := store.New()
+		s, todos, err := utils.LoadStore()
 		if err != nil {
 			return err
 		}
 
-		todos, err := s.Load()
-		if err != nil {
-			return err
-		}
-
-		i, t := s.FindByID(todos, id)
+		i, t := utils.FindByID(todos, id)
 		if t == nil {
-			ui.RenderError(fmt.Sprintf("Task #%d not found", id))
-			return nil
+			return fmt.Errorf("task #%d not found", id)
 		}
 
 		todos[i].Status = status

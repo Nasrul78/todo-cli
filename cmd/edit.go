@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/nasrul78/todo-cli/internal/store"
+	"github.com/nasrul78/todo-cli/internal/utils"
 	"github.com/nasrul78/todo-cli/ui"
 	"github.com/spf13/cobra"
 )
@@ -14,28 +14,22 @@ var editCmd = &cobra.Command{
 	Use:     "edit <id> <new description>",
 	Aliases: []string{"e"},
 	Short:   "Edit a task's description",
+	Long:    `Replace the description of an existing task with a new one.`,
 	Args:    cobra.MinimumNArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		id, err := strconv.Atoi(args[0])
 		if err != nil {
-			ui.RenderError("Invalid ID")
-			return nil
+			return fmt.Errorf("invalid task ID: %s", args[0])
 		}
 
-		s, err := store.New()
+		s, todos, err := utils.LoadStore()
 		if err != nil {
 			return err
 		}
 
-		todos, err := s.Load()
-		if err != nil {
-			return err
-		}
-
-		i, t := s.FindByID(todos, id)
+		i, t := utils.FindByID(todos, id)
 		if t == nil {
-			ui.RenderError(fmt.Sprintf("Task #%d not found", id))
-			return nil
+			return fmt.Errorf("task #%d not found", id)
 		}
 
 		newDescription := strings.Join(args[1:], " ")

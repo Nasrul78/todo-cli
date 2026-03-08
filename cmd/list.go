@@ -1,8 +1,8 @@
 package cmd
 
 import (
-	"github.com/nasrul78/todo-cli/internal/store"
 	"github.com/nasrul78/todo-cli/internal/todo"
+	"github.com/nasrul78/todo-cli/internal/utils"
 	"github.com/nasrul78/todo-cli/ui"
 	"github.com/spf13/cobra"
 )
@@ -15,12 +15,7 @@ var listCmd = &cobra.Command{
 	Short:   "List all tasks",
 	Long:    `List all tasks in the todo list.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		s, err := store.New()
-		if err != nil {
-			return err
-		}
-
-		todos, err := s.Load()
+		_, todos, err := utils.LoadStore()
 		if err != nil {
 			return err
 		}

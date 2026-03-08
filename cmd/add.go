@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nasrul78/todo-cli/internal/store"
 	"github.com/nasrul78/todo-cli/internal/todo"
+	"github.com/nasrul78/todo-cli/internal/utils"
 	"github.com/nasrul78/todo-cli/ui"
 	"github.com/spf13/cobra"
 )
@@ -23,18 +23,13 @@ var addCmd = &cobra.Command{
 	Long:    `Add a new task to the todo list.`,
 	Args:    cobra.MinimumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		s, err := store.New()
-		if err != nil {
-			return err
-		}
-
-		todos, err := s.Load()
+		s, todos, err := utils.LoadStore()
 		if err != nil {
 			return err
 		}
 
 		task := strings.Join(args[0:], " ")
-		t := todo.New(s.NextID(todos), task)
+		t := todo.New(utils.NextID(todos), task)
 
 		if addPriority >= 1 && addPriority <= 3 {
 			t.SetPriority(todo.Priority(addPriority))
@@ -43,8 +38,7 @@ var addCmd = &cobra.Command{
 		if addDueDate != "" {
 			date, err := time.Parse("2006-01-02", addDueDate)
 			if err != nil {
-				ui.RenderError("Invalid date format, use YYYY-MM-DD")
-				return nil
+				return fmt.Errorf("invalid date format, use YYYY-MM-DD")
 			}
 			t.SetDueDate(&date)
 		}
