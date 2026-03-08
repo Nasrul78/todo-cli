@@ -31,6 +31,7 @@ func Execute() {
 func init() {
 	rootCmd.AddCommand(
 		addCmd,
+		dueCmd,
 		listCmd,
 		versionCmd,
 	)
