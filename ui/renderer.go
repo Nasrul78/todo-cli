@@ -32,12 +32,6 @@ func RenderTodo(t todo.Todo) string {
 
 	sb.WriteString(IDStyle.Render(fmt.Sprintf("#%d", t.ID)))
 
-	badge := statusBadge[t.Status]
-	sb.WriteString(" " + StatusStyle(int(t.Status)).Render(badge) + " ")
-
-	PriorityDot := PriorityStyle(int(t.Priority)).Render("●")
-	sb.WriteString(PriorityDot + " ")
-
 	switch t.Status {
 	case todo.StatusDone:
 		sb.WriteString(DoneStyle.Render(t.Task))
@@ -46,6 +40,12 @@ func RenderTodo(t todo.Todo) string {
 	default:
 		sb.WriteString(TodoStyle.Render(t.Task))
 	}
+
+	badge := statusBadge[t.Status]
+	sb.WriteString(" " + StatusStyle(int(t.Status)).Render(badge) + " ")
+
+	PriorityDot := PriorityStyle(int(t.Priority)).Render("●")
+	sb.WriteString(PriorityDot + " ")
 
 	if t.DueDate != nil {
 		sb.WriteString(DueDateStyle.Render(" ⏰ " + formatDueDate(*t.DueDate)))

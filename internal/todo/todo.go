@@ -30,13 +30,13 @@ type Todo struct {
 	CreatedAt time.Time  `json:"created_at"`
 }
 
-func New(id int, text string, priority Priority, dueDate *time.Time) *Todo {
+func New(id int, text string) *Todo {
 	return &Todo{
 		ID:        id,
 		Task:      text,
-		Priority:  priority,
+		Priority:  PriorityMedium,
 		Status:    StatusToDo,
-		DueDate:   dueDate,
+		DueDate:   nil,
 		CreatedAt: time.Now(),
 	}
 }

@@ -11,8 +11,13 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var (
+	addPriority int
+	addDueDate  string
+)
+
 var addCmd = &cobra.Command{
-	Use:     "add <task>",
+	Use:     "add <task> [priority] [due_date]",
 	Aliases: []string{"a"},
 	Short:   "Add a new task",
 	Long:    `Add a new task to the todo list.`,
@@ -28,27 +33,22 @@ var addCmd = &cobra.Command{
 			return err
 		}
 
-		text := strings.Join(args[1:], " ")
+		task := strings.Join(args[0:], " ")
+		t := todo.New(s.NextID(todos), task)
 
-		var priority todo.Priority
-		if len(args) > 2 {
-			p, err := todo.ParsePriority(args[2])
-			if err != nil {
-				return err
-			}
-			priority = p
+		if addPriority >= 1 && addPriority <= 3 {
+			t.SetPriority(todo.Priority(addPriority))
 		}
 
-		var dueDate *time.Time
-		if len(args) > 3 {
-			t, err := time.Parse("2006-01-02", args[3])
+		if addDueDate != "" {
+			date, err := time.Parse("2006-01-02", addDueDate)
 			if err != nil {
-				return err
+				ui.RenderError("Invalid date format, use YYYY-MM-DD")
+				return nil
 			}
-			dueDate = &t
+			t.SetDueDate(&date)
 		}
 
-		t := todo.New(s.NextID(todos), text, priority, dueDate)
 		todos = append(todos, *t)
 
 		if err := s.Save(todos); err != nil {
@@ -58,4 +58,9 @@ var addCmd = &cobra.Command{
 		ui.RenderSuccess(fmt.Sprintf("Added task #%d: %s", t.ID, t.Task))
 		return nil
 	},
+}
+
+func init() {
+	addCmd.Flags().IntVarP(&addPriority, "priority", "p", 2, "Priority: 1=high 2=med 3=low")
+	addCmd.Flags().StringVarP(&addDueDate, "due", "d", "", "Due date (YYYY-MM-DD)")
 }
