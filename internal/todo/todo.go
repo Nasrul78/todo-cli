@@ -7,7 +7,10 @@ import (
 	"time"
 )
 
+// Priority represents the urgency level of a task.
 type Priority int
+
+// Status represents the current completion state of a task.
 type Status int
 
 const (
@@ -22,6 +25,7 @@ const (
 	StatusDone    Status = 2
 )
 
+// Todo represents a single task with its metadata.
 type Todo struct {
 	ID        int        `json:"id"`
 	Task      string     `json:"task"`
@@ -31,6 +35,7 @@ type Todo struct {
 	CreatedAt time.Time  `json:"created_at"`
 }
 
+// New creates a fresh Todo with default status and priority.
 func New(id int, text string) *Todo {
 	return &Todo{
 		ID:        id,
@@ -81,6 +86,7 @@ func (p Priority) String() string {
 	}
 }
 
+// ParsePriority converts a string input into a strongly-typed Priority.
 func ParsePriority(s string) (Priority, error) {
 	switch strings.ToLower(s) {
 	case "high", "h", "1":
@@ -105,6 +111,7 @@ func (s Status) String() string {
 	}
 }
 
+// ParseStatus converts a string input into a strongly-typed Status.
 func ParseStatus(s string) (Status, error) {
 	switch strings.ToLower(s) {
 	case "todo", "t", "0":

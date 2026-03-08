@@ -15,10 +15,12 @@ const (
 	fileName = "tasks.json"
 )
 
+// Store handles reading and writing tasks to the local filesystem.
 type Store struct {
 	path string
 }
 
+// New initializes a Store, creating the storage directory if it doesn't exist.
 func New() (*Store, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -33,6 +35,7 @@ func New() (*Store, error) {
 	return &Store{path: filepath.Join(dir, fileName)}, nil
 }
 
+// Load reads tasks from disk. Returns an empty slice if no file exists.
 func (s *Store) Load() ([]todo.Todo, error) {
 	data, err := os.ReadFile(s.path)
 	if err != nil {
@@ -50,6 +53,7 @@ func (s *Store) Load() ([]todo.Todo, error) {
 	return todos, nil
 }
 
+// Save persists tasks to disk in JSON format.
 func (s *Store) Save(todos []todo.Todo) error {
 	data, err := json.MarshalIndent(todos, "", "  ")
 	if err != nil {

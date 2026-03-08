@@ -77,6 +77,7 @@ var (
 	StatusDoneStyle    = lipgloss.NewStyle().Foreground(colorGreen).Bold(true)
 )
 
+// PriorityStyle returns the corresponding color style for a given priority level.
 func PriorityStyle(p todo.Priority) lipgloss.Style {
 	switch p {
 	case todo.PriorityHigh:
@@ -88,6 +89,7 @@ func PriorityStyle(p todo.Priority) lipgloss.Style {
 	}
 }
 
+// StatusStyle returns the corresponding color style for a given status.
 func StatusStyle(s todo.Status) lipgloss.Style {
 	switch s {
 	case todo.StatusOngoing:

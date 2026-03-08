@@ -27,6 +27,7 @@ var priorityLabel = map[todo.Priority]string{
 	todo.PriorityHigh:   "↑ high",
 }
 
+// RenderTodos displays a formatted table of all active and completed tasks.
 func RenderTodos(todos []todo.Todo) {
 	if len(todos) == 0 {
 		fmt.Println(MutedStyle.Render("No tasks found."))
@@ -134,14 +135,17 @@ func duePlain(td todo.Todo) string {
 	return "⏰ " + td.DueDate.Format("Jan 2")
 }
 
+// RenderSuccess prints a formatted success message.
 func RenderSuccess(msg string) {
 	fmt.Println(SuccessStyle.Render("✓ " + msg))
 }
 
+// RenderError prints a formatted error message.
 func RenderError(msg string) {
 	fmt.Println(ErrorStyle.Render("✗ " + msg))
 }
 
+// RenderStats displays a summary table of task completion metrics.
 func RenderStats(total, todoCount, ongoing, done int) {
 	pct := 0
 	if total > 0 {
