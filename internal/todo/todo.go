@@ -72,11 +72,11 @@ func (t *Todo) Edit(text string) {
 func (p Priority) String() string {
 	switch p {
 	case PriorityHigh:
-		return "High"
+		return "high"
 	case PriorityLow:
-		return "Low"
+		return "low"
 	default:
-		return "Medium"
+		return "medium"
 	}
 }
 
@@ -96,10 +96,10 @@ func ParsePriority(s string) (Priority, error) {
 func (s Status) String() string {
 	switch s {
 	case StatusOngoing:
-		return "Ongoing"
+		return "ongoing"
 	case StatusDone:
-		return "Done"
+		return "done"
 	default:
-		return "To-do"
+		return "todo"
 	}
 }
