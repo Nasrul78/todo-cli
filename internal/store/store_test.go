@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nasrul78/todo-cli/internal/todo"
+	"github.com/nasrul78/todo/internal/todo"
 )
 
 // newTestStore creates a store pointing to a temp dir for isolated tests

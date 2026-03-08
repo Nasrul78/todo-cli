@@ -4,7 +4,7 @@ package cmd
 import (
 	"os"
 
-	"github.com/nasrul78/todo-cli/ui"
+	"github.com/nasrul78/todo/ui"
 	"github.com/spf13/cobra"
 )
 

@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/nasrul78/todo-cli/internal/todo"
+	"github.com/nasrul78/todo/internal/todo"
 )
 
 const (

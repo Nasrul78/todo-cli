@@ -3,7 +3,7 @@ package utils
 import (
 	"testing"
 
-	"github.com/nasrul78/todo-cli/internal/todo"
+	"github.com/nasrul78/todo/internal/todo"
 )
 
 func TestNextID(t *testing.T) {
