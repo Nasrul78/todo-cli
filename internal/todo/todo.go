@@ -45,7 +45,7 @@ func (t *Todo) MarkToDo() {
 	t.Status = StatusToDo
 }
 
-func (t *Todo) MarkProgress() {
+func (t *Todo) MarkOngoing() {
 	t.Status = StatusOngoing
 }
 
