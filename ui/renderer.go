@@ -2,9 +2,12 @@ package ui
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
+	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/lipgloss/table"
 	"github.com/nasrul78/todo-cli/internal/todo"
 )
 
@@ -22,36 +25,49 @@ func RenderTodos(todos []todo.Todo) {
 
 	fmt.Println(HeaderStyle.Render(fmt.Sprintf(" %d task(s)", len(todos))))
 
-	for _, t := range todos {
-		fmt.Println(RenderTodo(t))
+	t := table.New().
+		Border(lipgloss.HiddenBorder()).
+		Headers("ID", "ST", "PR", "TASK", "DUE").
+		StyleFunc(func(row, col int) lipgloss.Style {
+			if row == 0 {
+				return MutedStyle.PaddingRight(1)
+			}
+			return lipgloss.NewStyle().PaddingRight(1)
+		})
+
+	for _, td := range todos {
+		t.Row(
+			IDStyle.Render(fmt.Sprintf("#%d", td.ID)),
+			StatusStyle(int(td.Status)).Render(statusBadge[td.Status]),
+			PriorityStyle(int(td.Priority)).Render("●"),
+			colorizeText(td),
+			colorizeDue(td),
+		)
+	}
+
+	fmt.Fprintln(os.Stdout, t.Render())
+}
+
+func colorizeText(td todo.Todo) string {
+	switch td.Status {
+	case todo.StatusDone:
+		return DoneStyle.Render(td.Task)
+	case todo.StatusOngoing:
+		return OngoingStyle.Render(td.Task)
+	default:
+		return TodoStyle.Render(td.Task)
 	}
 }
 
-func RenderTodo(t todo.Todo) string {
-	var sb strings.Builder
-
-	sb.WriteString(IDStyle.Render(fmt.Sprintf("#%d", t.ID)))
-
-	switch t.Status {
-	case todo.StatusDone:
-		sb.WriteString(DoneStyle.Render(t.Task))
-	case todo.StatusOngoing:
-		sb.WriteString(OngoingStyle.Render(t.Task))
-	default:
-		sb.WriteString(TodoStyle.Render(t.Task))
+func colorizeDue(td todo.Todo) string {
+	if td.DueDate == nil {
+		return ""
 	}
-
-	badge := statusBadge[t.Status]
-	sb.WriteString(" " + StatusStyle(int(t.Status)).Render(badge) + " ")
-
-	PriorityDot := PriorityStyle(int(t.Priority)).Render("●")
-	sb.WriteString(PriorityDot + " ")
-
-	if t.DueDate != nil {
-		sb.WriteString(DueDateStyle.Render(" ⏰ " + formatDueDate(*t.DueDate)))
+	due := formatDueDate(*td.DueDate)
+	if strings.Contains(due, "overdue") {
+		return "⏰ " + due
 	}
-
-	return sb.String()
+	return DueDateStyle.Render("⏰ " + due)
 }
 
 func RenderSuccess(msg string) {
@@ -62,18 +78,26 @@ func RenderError(msg string) {
 	fmt.Println(ErrorStyle.Render("✗ " + msg))
 }
 
-func RenderStats(total, todo_, ongoing, done int) {
+func RenderStats(total, todoCount, ongoing, done int) {
 	pct := 0
 	if total > 0 {
 		pct = (done * 100) / total
 	}
 
+	t := table.New().
+		Border(lipgloss.HiddenBorder()).
+		StyleFunc(func(row, col int) lipgloss.Style {
+			return lipgloss.NewStyle().PaddingRight(1)
+		})
+
+	t.Row("total", TodoStyle.Render(fmt.Sprintf("%d", total)))
+	t.Row("todo", StatusTodoStyle.Render(fmt.Sprintf("%d", todoCount)))
+	t.Row("ongoing", StatusOngoingStyle.Render(fmt.Sprintf("%d", ongoing)))
+	t.Row("done", StatusDoneStyle.Render(fmt.Sprintf("%d", done)))
+	t.Row("complete", PriorityStyle(1).Render(fmt.Sprintf("%d%%", pct)))
+
 	fmt.Println(HeaderStyle.Render(" Stats"))
-	fmt.Printf("  %s  total\n", TodoStyle.Render(fmt.Sprintf("%d", total)))
-	fmt.Printf("  %s  todo\n", TodoStyle.Render(fmt.Sprintf("%d", todo_)))
-	fmt.Printf("  %s  ongoing\n", OngoingStyle.Render(fmt.Sprintf("%d", ongoing)))
-	fmt.Printf("  %s  done\n", DoneStyle.Render(fmt.Sprintf("%d", done)))
-	fmt.Printf("  %s  complete\n", PriorityStyle(1).Render(fmt.Sprintf("%d%%", pct)))
+	fmt.Fprintln(os.Stdout, t.Render())
 }
 
 func formatDueDate(dueDate time.Time) string {
