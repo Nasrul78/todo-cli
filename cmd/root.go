@@ -32,5 +32,6 @@ func init() {
 	rootCmd.AddCommand(
 		addCmd,
 		listCmd,
+		versionCmd,
 	)
 }
