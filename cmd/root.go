@@ -18,23 +18,7 @@ Features:
 - Mark todos as complete
 - Set priority levels
 - Filter todos by status and priority
-- Persistent storage across sessions
-
-Usage:
-  todo [command]
-
-Commands:
-  add         Add a new task
-  list        List all tasks
-  edit        Edit a task
-  remove      Remove a task
-  status      Set status for a task
-  priority    Set priority for a task
-  version     Print version information
-  help        Help about any command
-
-Flags:
-  -h, --help   help for todo`,
+- Persistent storage across sessions`,
 }
 
 func Execute() {
@@ -45,5 +29,8 @@ func Execute() {
 }
 
 func init() {
-	rootCmd.AddCommand()
+	rootCmd.AddCommand(
+		addCmd,
+		listCmd,
+	)
 }
