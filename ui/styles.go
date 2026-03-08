@@ -1,6 +1,9 @@
 package ui
 
-import "github.com/charmbracelet/lipgloss"
+import (
+	"github.com/charmbracelet/lipgloss"
+	"github.com/nasrul78/todo-cli/internal/todo"
+)
 
 var (
 	colorFg      = lipgloss.Color("#c0caf5")
@@ -61,6 +64,10 @@ var (
 			Foreground(colorComment).
 			Bold(true)
 
+	// cellStyle is a cached base style for table cells to avoid
+	// allocating a new lipgloss.Style on every StyleFunc call.
+	cellStyle = lipgloss.NewStyle()
+
 	PriorityHighStyle   = lipgloss.NewStyle().Foreground(colorRed).Bold(true)
 	PriorityMediumStyle = lipgloss.NewStyle().Foreground(colorYellow)
 	PriorityLowStyle    = lipgloss.NewStyle().Foreground(colorGreen)
@@ -70,22 +77,22 @@ var (
 	StatusDoneStyle    = lipgloss.NewStyle().Foreground(colorGreen).Bold(true)
 )
 
-func PriorityStyle(p int) lipgloss.Style {
+func PriorityStyle(p todo.Priority) lipgloss.Style {
 	switch p {
-	case 1:
+	case todo.PriorityHigh:
 		return PriorityHighStyle
-	case 3:
+	case todo.PriorityLow:
 		return PriorityLowStyle
 	default:
 		return PriorityMediumStyle
 	}
 }
 
-func StatusStyle(s int) lipgloss.Style {
+func StatusStyle(s todo.Status) lipgloss.Style {
 	switch s {
-	case 1:
+	case todo.StatusOngoing:
 		return StatusOngoingStyle
-	case 2:
+	case todo.StatusDone:
 		return StatusDoneStyle
 	default:
 		return StatusTodoStyle
