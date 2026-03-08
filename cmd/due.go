@@ -51,7 +51,7 @@ var dueCmd = &cobra.Command{
 			return err
 		}
 
-		ui.RenderSuccess(fmt.Sprintf("task #%d due date set to %s", t.ID, date.Format("Jan 2, 2006")))
+		ui.RenderSuccess(fmt.Sprintf("Task #%d due date set to %s", id, date.Format("Jan 2, 2006")))
 		return nil
 	},
 }
