@@ -1,10 +1,10 @@
-// Package cmd implements the CLI commands.
-package cmd
+// package cli implements the CLI commands.
+package cli
 
 import (
 	"os"
 
-	"github.com/nasrul78/todo/ui"
+	"github.com/nasrul78/todo-cli/ui"
 	"github.com/spf13/cobra"
 )
 

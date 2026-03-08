@@ -2,8 +2,8 @@
 package utils
 
 import (
-	"github.com/nasrul78/todo/internal/store"
-	"github.com/nasrul78/todo/internal/todo"
+	"github.com/nasrul78/todo-cli/internal/store"
+	"github.com/nasrul78/todo-cli/internal/todo"
 )
 
 // LoadStore initialises the store and loads all todos.

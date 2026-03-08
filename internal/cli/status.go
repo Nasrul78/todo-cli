@@ -1,12 +1,12 @@
-package cmd
+package cli
 
 import (
 	"fmt"
 	"strconv"
 
-	"github.com/nasrul78/todo/internal/todo"
-	"github.com/nasrul78/todo/internal/utils"
-	"github.com/nasrul78/todo/ui"
+	"github.com/nasrul78/todo-cli/internal/todo"
+	"github.com/nasrul78/todo-cli/internal/utils"
+	"github.com/nasrul78/todo-cli/ui"
 	"github.com/spf13/cobra"
 )
 

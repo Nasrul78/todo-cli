@@ -17,7 +17,7 @@ todo-cli is a streamlined terminal task manager built in Go. It trades bloated i
 Get running immediately utilizing Go's package manager:
 
 ```bash
-go install github.com/nasrul78/todo-cli@latest
+go install github.com/nasrul78/todo-cli/cmd/todo@latest
 ```
 
 *(Ensure your `$(go env GOPATH)/bin` is appended to your `$PATH`.)*

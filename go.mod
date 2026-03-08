@@ -1,4 +1,4 @@
-module github.com/nasrul78/todo
+module github.com/nasrul78/todo-cli
 
 go 1.25.0
 
