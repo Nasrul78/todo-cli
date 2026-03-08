@@ -14,10 +14,10 @@ var rootCmd = &cobra.Command{
 A fast, minimal todo CLI for developers.
 
 Features:
-- Add, delete, and list todos
-- Mark todos as complete
-- Set priority levels
-- Filter todos by status and priority
+- Add, edit, delete, and list todos
+- Set tasks to different statuses (todo, ongoing, done)
+- Set tasks to different priorities (high, medium, low)
+- Set due dates for tasks
 - Persistent storage across sessions`,
 }
 
@@ -32,6 +32,7 @@ func init() {
 	rootCmd.AddCommand(
 		addCmd,
 		dueCmd,
+		editCmd,
 		listCmd,
 		versionCmd,
 	)
