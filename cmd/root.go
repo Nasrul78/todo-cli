@@ -34,6 +34,7 @@ func init() {
 		dueCmd,
 		editCmd,
 		listCmd,
+		priorityCmd,
 		removeCmd,
 		versionCmd,
 	)
