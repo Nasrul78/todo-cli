@@ -18,8 +18,7 @@ var (
 
 	IDStyle = lipgloss.NewStyle().
 		Foreground(colorBlue).
-		Bold(true).
-		Width(4)
+		Bold(true)
 
 	TodoStyle = lipgloss.NewStyle().
 			Foreground(colorFg)
@@ -33,12 +32,10 @@ var (
 			Strikethrough(true)
 
 	DueDateStyle = lipgloss.NewStyle().
-			Foreground(colorOrange).
-			PaddingLeft(1)
+			Foreground(colorOrange)
 
 	MutedStyle = lipgloss.NewStyle().
-			Foreground(colorComment).
-			Italic(true)
+			Foreground(colorComment)
 
 	SuccessStyle = lipgloss.NewStyle().
 			Foreground(colorTeal).
@@ -46,6 +43,10 @@ var (
 
 	ErrorStyle = lipgloss.NewStyle().
 			Foreground(colorRed).
+			Bold(true)
+
+	TealStyle = lipgloss.NewStyle().
+			Foreground(colorTeal).
 			Bold(true)
 
 	HeaderStyle = lipgloss.NewStyle().
@@ -56,11 +57,15 @@ var (
 			BorderForeground(colorBorder).
 			MarginBottom(1)
 
+	ColHeaderStyle = lipgloss.NewStyle().
+			Foreground(colorComment).
+			Bold(true)
+
 	PriorityHighStyle   = lipgloss.NewStyle().Foreground(colorRed).Bold(true)
 	PriorityMediumStyle = lipgloss.NewStyle().Foreground(colorYellow)
 	PriorityLowStyle    = lipgloss.NewStyle().Foreground(colorGreen)
 
-	StatusTodoStyle    = lipgloss.NewStyle().Foreground(colorComment).Bold(true)
+	StatusTodoStyle    = lipgloss.NewStyle().Foreground(colorComment)
 	StatusOngoingStyle = lipgloss.NewStyle().Foreground(colorCyan).Bold(true)
 	StatusDoneStyle    = lipgloss.NewStyle().Foreground(colorGreen).Bold(true)
 )
@@ -79,10 +84,10 @@ func PriorityStyle(p int) lipgloss.Style {
 func StatusStyle(s int) lipgloss.Style {
 	switch s {
 	case 1:
-		return StatusTodoStyle
-	case 2:
 		return StatusOngoingStyle
-	default:
+	case 2:
 		return StatusDoneStyle
+	default:
+		return StatusTodoStyle
 	}
 }

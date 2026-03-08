@@ -3,7 +3,7 @@ package ui
 import (
 	"fmt"
 	"os"
-	"strings"
+	"sort"
 	"time"
 
 	"github.com/charmbracelet/lipgloss"
@@ -11,10 +11,16 @@ import (
 	"github.com/nasrul78/todo-cli/internal/todo"
 )
 
-var statusBadge = map[todo.Status]string{
-	todo.StatusToDo:    "○",
-	todo.StatusOngoing: "◉",
-	todo.StatusDone:    "●",
+var statusLabel = map[todo.Status]string{
+	todo.StatusToDo:    "○ todo",
+	todo.StatusOngoing: "◉ ongoing",
+	todo.StatusDone:    "● done",
+}
+
+var priorityLabel = map[todo.Priority]string{
+	todo.PriorityLow:    "↓ low",
+	todo.PriorityMedium: "→ med",
+	todo.PriorityHigh:   "↑ high",
 }
 
 func RenderTodos(todos []todo.Todo) {
@@ -23,25 +29,68 @@ func RenderTodos(todos []todo.Todo) {
 		return
 	}
 
-	fmt.Println(HeaderStyle.Render(fmt.Sprintf(" %d task(s)", len(todos))))
+	sorted := make([]todo.Todo, len(todos))
+	copy(sorted, todos)
+	sort.SliceStable(sorted, func(i, j int) bool {
+		return sorted[i].Status < sorted[j].Status
+	})
 
+	active := []todo.Todo{}
+	done := []todo.Todo{}
+	for _, t := range sorted {
+		if t.Status == todo.StatusDone {
+			done = append(done, t)
+		} else {
+			active = append(active, t)
+		}
+	}
+
+	fmt.Println(HeaderStyle.Render(fmt.Sprintf(
+		" %d task(s)   %d todo   %d ongoing   %d done",
+		len(todos), countByStatus(todos, todo.StatusToDo),
+		countByStatus(todos, todo.StatusOngoing),
+		countByStatus(todos, todo.StatusDone),
+	)))
+
+	// active task
 	t := table.New().
 		Border(lipgloss.HiddenBorder()).
 		Headers("ID", "ST", "PR", "TASK", "DUE").
 		StyleFunc(func(row, col int) lipgloss.Style {
-			if row == 0 {
-				return MutedStyle.PaddingRight(1)
+			if row == table.HeaderRow {
+				return MutedStyle.PaddingRight(3)
 			}
-			return lipgloss.NewStyle().PaddingRight(1)
+			return lipgloss.NewStyle().PaddingRight(3)
 		})
 
-	for _, td := range todos {
+	for _, td := range active {
 		t.Row(
 			IDStyle.Render(fmt.Sprintf("#%d", td.ID)),
-			StatusStyle(int(td.Status)).Render(statusBadge[td.Status]),
-			PriorityStyle(int(td.Priority)).Render("●"),
+			StatusStyle(int(td.Status)).Render(statusLabel[td.Status]),
+			PriorityStyle(int(td.Priority)).Render(priorityLabel[td.Priority]),
 			colorizeText(td),
 			colorizeDue(td),
+		)
+	}
+
+	// completed task
+	if len(active) > 0 && len(done) > 0 {
+		t.Row(
+			MutedStyle.Render("──"),
+			MutedStyle.Render("──────────"),
+			MutedStyle.Render("────────"),
+			MutedStyle.Render("────────────────"),
+			MutedStyle.Render("─────────"),
+		)
+	}
+
+	for _, td := range done {
+		t.Row(
+			MutedStyle.Render(fmt.Sprintf("#%d", td.ID)),
+			MutedStyle.Render(statusLabel[td.Status]),
+			MutedStyle.Render(priorityLabel[td.Priority]),
+			DoneStyle.Render(td.Task),
+			MutedStyle.Render(duePlain(td)),
 		)
 	}
 
@@ -50,8 +99,6 @@ func RenderTodos(todos []todo.Todo) {
 
 func colorizeText(td todo.Todo) string {
 	switch td.Status {
-	case todo.StatusDone:
-		return DoneStyle.Render(td.Task)
 	case todo.StatusOngoing:
 		return OngoingStyle.Render(td.Task)
 	default:
@@ -63,11 +110,24 @@ func colorizeDue(td todo.Todo) string {
 	if td.DueDate == nil {
 		return ""
 	}
-	due := formatDueDate(*td.DueDate)
-	if strings.Contains(due, "overdue") {
-		return "⏰ " + due
+	return DueDateStyle.Render("⏰ " + formatDueDate(*td.DueDate))
+}
+
+func duePlain(td todo.Todo) string {
+	if td.DueDate == nil {
+		return ""
 	}
-	return DueDateStyle.Render("⏰ " + due)
+	return "⏰ " + td.DueDate.Format("Jan 2")
+}
+
+func countByStatus(todos []todo.Todo, s todo.Status) int {
+	count := 0
+	for _, t := range todos {
+		if t.Status == s {
+			count++
+		}
+	}
+	return count
 }
 
 func RenderSuccess(msg string) {
@@ -87,16 +147,15 @@ func RenderStats(total, todoCount, ongoing, done int) {
 	t := table.New().
 		Border(lipgloss.HiddenBorder()).
 		StyleFunc(func(row, col int) lipgloss.Style {
-			return lipgloss.NewStyle().PaddingRight(1)
+			return lipgloss.NewStyle().PaddingRight(2)
 		})
 
-	t.Row("total", TodoStyle.Render(fmt.Sprintf("%d", total)))
-	t.Row("todo", StatusTodoStyle.Render(fmt.Sprintf("%d", todoCount)))
-	t.Row("ongoing", StatusOngoingStyle.Render(fmt.Sprintf("%d", ongoing)))
-	t.Row("done", StatusDoneStyle.Render(fmt.Sprintf("%d", done)))
-	t.Row("complete", PriorityStyle(1).Render(fmt.Sprintf("%d%%", pct)))
+	t.Row(MutedStyle.Render("total"), TodoStyle.Render(fmt.Sprintf("%d", total)))
+	t.Row(MutedStyle.Render("todo"), StatusTodoStyle.Render(fmt.Sprintf("%d", todoCount)))
+	t.Row(MutedStyle.Render("ongoing"), StatusOngoingStyle.Render(fmt.Sprintf("%d", ongoing)))
+	t.Row(MutedStyle.Render("done"), StatusDoneStyle.Render(fmt.Sprintf("%d", done)))
+	t.Row(MutedStyle.Render("complete"), PriorityStyle(1).Render(fmt.Sprintf("%d%%", pct)))
 
-	fmt.Println(HeaderStyle.Render(" Stats"))
 	fmt.Fprintln(os.Stdout, t.Render())
 }
 
@@ -110,7 +169,7 @@ func formatDueDate(dueDate time.Time) string {
 	case diff < 0:
 		return ErrorStyle.Render("overdue")
 	case diff == 0:
-		return "today"
+		return TealStyle.Render("today")
 	case diff == 1:
 		return "tomorrow"
 	default:
