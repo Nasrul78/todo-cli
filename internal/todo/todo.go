@@ -1,3 +1,4 @@
+// Package todo contains the core domain models for tasks.
 package todo
 
 import (

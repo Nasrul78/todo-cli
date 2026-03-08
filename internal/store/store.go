@@ -1,3 +1,4 @@
+// Package store manages the local persistence of tasks.
 package store
 
 import (
@@ -55,23 +56,4 @@ func (s *Store) Save(todos []todo.Todo) error {
 		return err
 	}
 	return os.WriteFile(s.path, data, 0644)
-}
-
-func (s *Store) NextID(todos []todo.Todo) int {
-	max := 0
-	for _, t := range todos {
-		if t.ID > max {
-			max = t.ID
-		}
-	}
-	return max + 1
-}
-
-func (s *Store) FindByID(todos []todo.Todo, id int) (int, *todo.Todo) {
-	for i, t := range todos {
-		if t.ID == id {
-			return i, &todos[i]
-		}
-	}
-	return -1, nil
 }
